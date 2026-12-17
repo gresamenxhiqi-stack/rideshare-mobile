@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Vendtakimi from "@/components/Vendtakimi";
+import FavoritiUdhetimi from "@/components/FavoritiUdhetimi";
+import Hyrja from "@/components/Hyrja";
+import { profiliIm } from "@/lib/lejet";
+import { gjendjaPreferimit } from "@/lib/preferimet";
 import { gjejUdhetimin, type Udhetim } from "@/lib/udhetimet";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +16,14 @@ export default async function Detajet({
 }) {
   const { id } = await params;
   let udhetim: Udhetim | undefined;
+  let profili: Awaited<ReturnType<typeof profiliIm>> = null;
+  let gjendja = { ruajtur: false, gjithsej: 0 };
   try {
     udhetim = await gjejUdhetimin(id);
+    profili = await profiliIm();
+    if (profili && udhetim) {
+      gjendja = await gjendjaPreferimit(profili.id, id);
+    }
   } catch {
     return (
       <main className="page-shell">
@@ -37,16 +48,41 @@ export default async function Detajet({
         <div className="detail-row"><span>Vende të lira</span><strong>{udhetim.vende}</strong></div>
       </section>
 
+      <section className="favorite-section" aria-label="Të preferuarat">
+        {profili ? (
+          <>
+            <p className="eyebrow">{profili.emri} · {profili.roli === "shofer" ? "Shofer" : "Udhëtar"}</p>
+            <FavoritiUdhetimi
+              udhetimId={id}
+              fillimishtRuajtur={gjendja.ruajtur}
+              fillimishtGjithsej={gjendja.gjithsej}
+            />
+          </>
+        ) : (
+          <div className="favorite-card">
+            <h2>Ruaje udhëtimin e preferuar</h2>
+            <p className="muted">Hyr në llogarinë tënde për ta ruajtur dhe për ta parë pas rifreskimit.</p>
+            <Hyrja brenda={false} callbackUrl={`/udhetimi/${id}`} />
+            <p className="fine-print">Preferim personal · jo rezervim</p>
+          </div>
+        )}
+      </section>
+
+      <Vendtakimi />
+
       {udhetim.vende > 0 ? (
         <Link className="action action--primary action--wide" href={`/udhetimi/${id}/kerkesa`}>
           Kërko vend <span aria-hidden="true">→</span>
         </Link>
       ) : (
-        <button className="action action--disabled action--wide" disabled>
-          Nuk ka vende të lira
-        </button>
+        <>
+          <p role="status">Kërkesa është joaktive sepse nuk ka vende të lira.</p>
+          <button className="action action--disabled action--wide" disabled>
+            Nuk ka vende të lira
+          </button>
+        </>
       )}
-      <p className="fine-print">Kjo është vetëm një provë e ndërfaqes. Nuk dërgohet rezervim.</p>
+      <p className="fine-print">Kërkesa ruhet në server dhe sinkronizohet automatikisht çdo 5 sekonda.</p>
     </main>
   );
 }

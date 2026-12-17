@@ -16,7 +16,7 @@ Skedari i testit është `tests/pranim.test.mjs`. Komanda është `npm test`. No
 
 Testi i parë për rregullsinë fillimisht u ndal nga një gabim tipi në test (`rezultati` kundrejt `rezultat`). Pas korrigjimit, të tre testet kaluan. Më pas provoi një gabim të përkohshëm në funksion: vendi u la i pandryshuar pas pranimit. Testi 1 kapi gabimin dhe doli `1 !== 0`; ritestimi pas rikthimit të zbritjes `vende - 1` kaloi të 3/3 testet.
 
-Kontrollova versionin para publikimit me `npm test` dhe `npm run build`; të dyja kaluan lokalisht. Commit-i i testuar është `61e7263`. GitHub Actions është shtuar te `.github/workflows/kontrolli.yml` dhe ekzekuton `npm ci`, `npm test` dhe `npm run build` në Node 24.
+Kontrollova versionin para publikimit me `npm test` dhe `npm run build`; të dyja kaluan lokalisht. Ekzekutimi i parë i GitHub Actions e zbuloi një skedar që mungonte nga commit-i publik: `src/lib/lejet.ts`; pasi u rikthye projekti i plotë dhe u ekzekutuan testet/build-i, `npm test` kaloi 3/3 dhe `npm run build` kaloi në Next.js 15.5.27. GitHub Actions është shtuar te `.github/workflows/kontrolli.yml` dhe ekzekuton `npm ci`, `npm test` dhe `npm run build` në Node 24.
 
 `npm run build` kaloi, duke përfshirë tipizimin dhe një build prodhimi Next.js. Gabimet e parë të testit nuk u dorëzuan.
 

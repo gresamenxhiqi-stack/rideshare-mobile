@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import GjendjaKerkeses from "@/components/GjendjaKerkeses";
 import { gjejUdhetimin, type Udhetim } from "@/lib/udhetimet";
 
 export const dynamic = "force-dynamic";
 
 export default async function Kerkesa({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ kerkesa?: string }>;
 }) {
   const { id } = await params;
+  const { kerkesa } = await searchParams;
   let udhetim: Udhetim | undefined;
   try {
     udhetim = await gjejUdhetimin(id);
@@ -29,17 +33,13 @@ export default async function Kerkesa({
       <Link className="back-link" href={`/udhetimi/${id}`}>
         ← <span>Kthehu te detajet</span>
       </Link>
-      {udhetim.vende > 0 ? (
-        <section className="request-card" aria-labelledby="request-title">
-          <div className="status-icon" aria-hidden="true">…</div>
-          <p className="eyebrow">KËRKESË DEMONSTRIMI</p>
-          <h1 id="request-title">Simulim: Në pritje</h1>
-          <p>Kërkesa për udhëtimin nga <strong>{udhetim.nisja}</strong> nuk është dërguar te shoferi.</p>
-          <p className="muted">Ruajtjen dhe konfirmimin real mund t’i shtojmë më vonë.</p>
-          <Link className="action action--primary action--wide" href={`/udhetimi/${id}`}>
+      {udhetim.vende > 0 || kerkesa ? (
+        <>
+          <GjendjaKerkeses udhetimId={id} kerkesaId={kerkesa} />
+          <Link className="action action--secondary action--wide" href={`/udhetimi/${id}`}>
             Kthehu te detajet
           </Link>
-        </section>
+        </>
       ) : (
         <section className="request-card">
           <h1>Nuk ka vende të lira</h1>

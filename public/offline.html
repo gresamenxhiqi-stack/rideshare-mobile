@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>RideShare · Lista e ruajtur</title>
+    <style>
+      body{margin:0;background:#0b101b;color:#edf2ff;font:18px/1.6 system-ui,sans-serif}
+      main{max-width:720px;margin:auto;padding:24px}
+      h1{font-size:clamp(28px,7vw,42px)}
+      button,a{font:inherit;color:inherit}
+      button{padding:12px 18px;border:2px solid #fda4af;border-radius:12px;background:#4b1e32;cursor:pointer}
+      a{color:#fda4af}
+      .trip-card{padding:18px;margin:18px 0;border:1px solid #546078;border-radius:14px}
+      .trip-card h2{font-size:22px}
+      .trip-card a{display:inline-block;margin-top:8px}
+      .trip-card button{margin-top:8px}
+      button:disabled{opacity:.55;cursor:not-allowed}
+      #source{padding:16px;border-left:4px solid #fda4af;background:#1c2438}
+      time{overflow-wrap:anywhere}
+      *:focus-visible{outline:3px solid #fda4af;outline-offset:4px}
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>RideShare AAB · Lexim publik</p>
+      <h1>Udhëtimet, edhe pa internet</h1>
+      <p id="source" role="status" aria-live="polite">Po lexojmë listën…</p>
+      <p>Ruajtur për herë të fundit: <time id="saved">—</time></p>
+      <button id="refresh" type="button">Rifresko listën</button>
+      <div id="trips"></div>
+      <p>Kjo pamje shërben vetëm për lexim. Vendet dhe orari mund të kenë ndryshuar; asnjë rezervim nuk është konfirmuar.</p>
+      <a href="/">Kthehu te aplikacioni</a>
+    </main>
+    <script>
+      const source = document.querySelector("#source");
+      const list = document.querySelector("#trips");
+      const refresh = document.querySelector("#refresh");
+      const saved = document.querySelector("#saved");
+
+      async function load() {
+        refresh.disabled = true;
+        source.textContent = "Po kërkojmë listën…";
+        try {
+          const response = await fetch("/api/udhetimet", { cache: "no-store" });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !Array.isArray(data.trips)) {
+            throw new Error(data.error || "Serveri nuk e ktheu listën e udhëtimeve.");
+          }
+          const ngaCache = response.headers.get("x-rideshare-source") === "cache";
+          list.replaceChildren();
+          for (const trip of data.trips) {
+            const card = document.createElement("article");
+            card.className = "trip-card";
+            const title = document.createElement("h2");
+            title.textContent = trip.nisja + " → " + trip.destinacioni;
+            const details = document.createElement("p");
+            details.textContent = "Ora: " + trip.ora + " · Vende në këtë kopje: " + trip.vende;
+            card.append(title, details);
+            if (!ngaCache && trip.vende > 0) {
+              const requestLink = document.createElement("a");
+              requestLink.href = "/udhetimi/" + encodeURIComponent(trip.id) + "/kerkesa";
+              requestLink.textContent = "Kërko vend";
+              card.append(requestLink);
+            } else {
+              const unavailable = document.createElement("button");
+              unavailable.type = "button";
+              unavailable.disabled = true;
+              unavailable.textContent = trip.vende > 0
+                ? "Kërko vend · rifreskoje para veprimit"
+                : "Nuk ka vende të lira";
+              card.append(unavailable);
+            }
+            list.append(card);
+          }
+          const savedAt = response.headers.get("x-rideshare-saved-at");
+          saved.textContent = savedAt
+            ? new Date(savedAt).toLocaleString("sq-AL")
+            : "Lexuar drejtpërdrejt; kopja ende nuk u ruajt.";
+          source.textContent = ngaCache
+            ? "Lista e fundit e ruajtur · Mund të jetë vjetruar. Serveri nuk u arrit."
+            : "Lista u lexua nga serveri. Kërkimi i vendit është simulim, jo rezervim.";
+        } catch (error) {
+          source.textContent = list.children.length
+            ? "Lidhja dështoi. Lista në ekran është e mëparshme; " + error.message
+            : "Nuk u lexua lista nga serveri. Kontrollo lidhjen, DATABASE_URL dhe tabelën udhetimet, pastaj provo përsëri. " + error.message;
+        } finally {
+          refresh.disabled = false;
+        }
+      }
+
+      refresh.addEventListener("click", load);
+      window.addEventListener("offline", () => {
+        source.textContent = "Lidhja duket e ndërprerë. Lista e shfaqur mund të jetë e vjetër.";
+      });
+      window.addEventListener("online", () => {
+        source.textContent = "Rrjeti duket i lidhur. Shtyp Rifresko listën për ta pyetur serverin.";
+      });
+      load();
+    </script>
+  </body>
+</html>
