@@ -129,3 +129,9 @@ ekzekuton `npm ci`, `npm test` dhe `npm run build` te
 në Vercel. Variablat privatë që mund të nevojiten janë `DATABASE_URL`,
 `GITHUB_ID`, `GITHUB_SECRET` dhe `NEXTAUTH_SECRET`; nuk duhet të ruhen në
 skedarë, kode, test ose raport.
+
+## Java 15 · Demo Day
+
+Faqja e demonstrimit është te `/java-15-demo`. Ajo lidh fillimin e rrjedhës
+me listën, kërkesën dhe panelin e shoferit. Raporti final është te
+[java-15.md](./java-15.md).
