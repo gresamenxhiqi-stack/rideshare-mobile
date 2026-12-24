@@ -98,6 +98,18 @@ Ekzekuto [schema-java12.sql](./schema-java12.sql) në Neon pas migrimit të Java
 
 Raporti dhe rezultatet e provave janë te [java-12.md](./java-12.md).
 
+## Java 2 · Planifikimi dhe skica
+
+Problemi, përdoruesit, tri ekrani, MVP-ja dhe prova e kolegut janë të
+dokumentuara te [java-02.md](./java-02.md). Skica është te
+[skica.png](./skica.png).
+
+## Java 5 · Hyrja dhe lejet
+
+Migrimi SQL dhe udhëzimet për OAuth/Neon janë te
+[schema-java05.sql](./schema-java05.sql). Rezultatet e lejeve dhe kufizimet
+duke u testuar manualisht janë te [java-05.md](./java-05.md).
+
 ## Java 14 · Testimi dhe publikimi përfundimtar
 
 Java 14 përmban tri teste të thjeshta të llogaritjes dhe autorizimit të
